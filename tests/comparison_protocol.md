@@ -6,7 +6,7 @@ Para que el video sea justo y creíble:
 2. **Dos sesiones nuevas.** Que la primera (sin skill) no deje contexto en la segunda.
 3. **El mismo modelo y la misma configuración** en las dos.
 4. **Sin pedir correcciones.** Se filma la primera respuesta de cada una.
-5. **Medir, no solo mostrar.** Al final, 3 o más personas puntúan las dos salidas con los pares SD de `examples/sample_ratings.json` (escala 1–7). Cargá esos puntajes en un JSON y corré:
+5. **Medir, no solo mostrar.** Al final, 3 o más personas puntúan las dos salidas con los pares SD de `examples/sample_ratings.json` (escala 0–100, gap máximo aceptable: 20 puntos). Cargá esos puntajes en un JSON y corré:
    ```bash
    python scripts/evaluate_kansei_matrix.py tests/results.json --plot radar.png
    ```

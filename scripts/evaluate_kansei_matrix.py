@@ -15,11 +15,11 @@ Per variant it reports:
 
 Input JSON:
 {
-  "scale": [1, 7],                       # min, max of the SD scale
+  "scale": [0, 100],                     # min, max of the SD scale
   "pairs": ["frío - cálido", ...],       # left = low, right = high
-  "target": [6, 2, ...],                 # desired score per pair
+  "target": [70, 20, ...],               # desired score per pair
   "variants": {
-    "A": [[5, 3, ...], [6, 2, ...]],     # one list per evaluator
+    "A": [[60, 30, ...], [75, 25, ...]], # one list per evaluator
     "B": [[...]]
   }
 }
@@ -28,6 +28,7 @@ Usage:
   python evaluate_kansei_matrix.py ratings.json
   python evaluate_kansei_matrix.py ratings.json --plot radar.png
   python evaluate_kansei_matrix.py ratings.json --json        # machine-readable
+  python evaluate_kansei_matrix.py ratings.json --gap 15      # custom gap threshold
 """
 import argparse
 import json
@@ -46,7 +47,7 @@ def pearson(x, y):
 def load(path):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
-    lo, hi = data.get("scale", [1, 7])
+    lo, hi = data.get("scale", [0, 100])
     pairs, target = data["pairs"], data["target"]
     n = len(pairs)
     if len(target) != n:
@@ -84,20 +85,20 @@ def bar(value, lo, hi, width=21):
     return "".join("●" if i == pos else "─" for i in range(width))
 
 
-def print_report(data, results, lo, hi):
+def print_report(data, results, lo, hi, gap):
     pairs, target = data["pairs"], data["target"]
     w = max(len(p) for p in pairs)
     for name, r in sorted(results.items(), key=lambda kv: kv[1]["euclidean_distance"]):
         print(f"\n=== Variant {name}  (n={r['evaluators']}) ===")
         print(f"{'pair':<{w}}  {'mean':>5} {'sd':>5} {'target':>6} {'dev':>6}  profile")
         for p, m, s, t, d in zip(pairs, r["means"], r["sd"], target, r["deviation"]):
-            flag = "  ⚠" if abs(d) >= (hi - lo) / 4 else ""
+            flag = "  ⚠" if abs(d) > gap else ""
             print(f"{p:<{w}}  {m:5.2f} {s:5.2f} {t:6.2f} {d:+6.2f}  {bar(m, lo, hi)}{flag}")
         print(f"Euclidean distance to target: {r['euclidean_distance']:.3f}")
         print(f"Pearson r with target:        {r['pearson_r']:.3f}")
     best = min(results, key=lambda k: results[k]["euclidean_distance"])
     print(f"\nClosest to target Kansei profile: {best}")
-    print("⚠ = deviation of at least a quarter of the scale range")
+    print(f"⚠ = gap greater than {gap:g} points: adjust parameters (SKILL.md, Step 2)")
 
 
 def plot(data, results, lo, hi, out):
@@ -130,14 +131,16 @@ def main():
     ap.add_argument("ratings", help="JSON file with SD ratings")
     ap.add_argument("--plot", metavar="PNG", help="save a radar chart (needs matplotlib)")
     ap.add_argument("--json", action="store_true", help="print results as JSON")
+    ap.add_argument("--gap", type=float, help="gap threshold in scale points (default: 20%% of the scale range, i.e. 20 on 0-100)")
     args = ap.parse_args()
 
     data, lo, hi = load(args.ratings)
+    gap = args.gap if args.gap is not None else (hi - lo) * 0.2
     results = evaluate(data)
     if args.json:
         print(json.dumps(results, indent=2, ensure_ascii=False))
     else:
-        print_report(data, results, lo, hi)
+        print_report(data, results, lo, hi, gap)
     if args.plot:
         plot(data, results, lo, hi, args.plot)
 
