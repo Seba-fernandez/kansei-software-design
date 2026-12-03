@@ -6,7 +6,7 @@ Instead of "make it look modern", the skill makes Claude:
 
 1. Define a target **Kansei profile** (the emotions the product should produce) on Semantic Differential (SD) scales.
 2. Translate every emotion into concrete code parameters (padding, type family, motion timing, saturation), drawing on Japanese aesthetics: **Ma** (active negative space), **Shibui** (quiet restraint), **Yūgen** (progressive disclosure), **Mincho vs Gothic** typography.
-3. Make the design measurable: score variants on 0–100 SD scales and fix any gap larger than 20 points.
+3. Make the design measurable: score variants on 0–100 SD scales and measure the gap with MAE: ≤ 10 optimal, 10–20 refine, > 20 restructure.
 
 It also bans AI slop: no default purple gradients, no Inter/Roboto by default, no "smooth animation" without a number.
 
@@ -16,8 +16,8 @@ It also bans AI slop: no default purple gradients, no Inter/Roboto by default, n
 kansei-software-design/
 ├── SKILL.md                          ← main instructions
 ├── references/
-│   ├── kansei_mathematics.md         ← correlation formulas and SD scales
-│   └── japanese_aesthetic_matrix.md  ← Ma, Shibui, Mincho vs Gothic
+│   ├── kansei_mathematics.md         ← SD matrix, MAE and gap thresholds
+│   └── japanese_aesthetic_matrix.md  ← typography, kinsoku shori, Sumi palette, Ma/Shibui/Yūgen
 ├── scripts/
 │   └── evaluate_kansei_matrix.py     ← SD profiles, deviations, correlation, radar
 ├── examples/
@@ -50,7 +50,7 @@ python scripts/evaluate_kansei_matrix.py examples/sample_ratings.json --plot rad
 python scripts/evaluate_kansei_matrix.py examples/sample_ratings.json --json
 ```
 
-Per variant it reports the mean and SD per adjective pair, the deviation from the target, the Euclidean distance and the Pearson correlation with the target profile.
+Per variant it reports, for each Kansei word, the mean, SD, deviation and MAE against the target with its gap status, plus the overall MAE, Euclidean distance and Pearson correlation.
 
 ## Origin
 

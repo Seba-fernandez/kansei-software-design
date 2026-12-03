@@ -52,10 +52,13 @@ Traducir cada valor objetivo de la escala diferencial semántica (0–100) a par
 
 ### Paso 3: Simulación Diferencial y Radar de Percepción
 1. Calcular la puntuación percibida de la UI actual o propuesta frente al objetivo Kansei. Las fórmulas están en `references/kansei_mathematics.md`.
-2. Si existe un *Gap* (desviación) mayor a 20 puntos en cualquier palabra Kansei, aplicar ajuste de parámetros según la matriz del Paso 2.
+2. Calcular el *MAE* de cada palabra Kansei y actuar según el umbral:
+   - **MAE ≤ 10**: alineación óptima, no tocar.
+   - **10 < MAE ≤ 20**: refinar microinteracciones o contraste tipográfico.
+   - **MAE > 20** (*Kansei Gap*): reestructurar los parámetros según la matriz del Paso 2.
 3. Si el parámetro involucra tipografía japonesa o bilingüe, verificar las reglas de prevención de cortes de línea (*kinsoku shori*) y soporte de glifos.
 
-Cuando haya puntuaciones reales de evaluadores, usar el script para calcular medias, gaps, distancia y radar:
+Cuando haya puntuaciones reales de evaluadores, usar el script para calcular medias, MAE por palabra Kansei, distancia y radar:
 
 ```bash
 python scripts/evaluate_kansei_matrix.py ratings.json --plot radar.png
