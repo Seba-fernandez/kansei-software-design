@@ -1,24 +1,32 @@
 # Protocolo de comparación: sin skill vs. con skill
 
-Para que el video sea justo y creíble:
+## Lección de la prueba 01
 
-1. **El mismo prompt, palabra por palabra**, en las dos corridas. Va guardado abajo.
-2. **Dos sesiones nuevas.** Que la primera (sin skill) no deje contexto en la segunda.
-3. **El mismo modelo y la misma configuración** en las dos.
-4. **Sin pedir correcciones.** Se filma la primera respuesta de cada una.
-5. **Medir, no solo mostrar.** Al final, 3 o más personas puntúan las dos salidas con los pares SD de `examples/sample_ratings.json` (escala 0–100, gap máximo aceptable: 20 puntos). Cargá esos puntajes en un JSON y corré:
+El prompt de la prueba 01 nombraba la metodología ("Ingeniería Kansei", "Yūgen", "Ma", "curva bezier"). Con eso el modelo sin skill ya sabía qué hacer, y la prueba midió el prompt en lugar de la skill. Ver `demo/test-01-prompt-tecnico/VEREDICTO.md`.
+
+## Reglas
+
+1. **Prompt sin vocabulario técnico**, como lo escribiría cualquier persona: el producto y las sensaciones buscadas, nada más.
+2. **El mismo prompt, palabra por palabra**, en las dos corridas.
+3. **Dos chats nuevos**, sin contexto previo. En el chat sin skill, la skill desactivada.
+4. **En el chat con skill, no pedir que la use.** Así se comprueba también que se activa sola.
+5. **El mismo modelo y la misma configuración** en los dos.
+6. **Se filma la primera respuesta** de cada uno, sin pedir correcciones.
+7. **Medir con personas.** 5 o más personas (idealmente 20 o más) puntúan las dos salidas en los pares del espacio semántico, escala de 7 puntos, sin saber cuál es cuál. Cargar los puntajes en un JSON como `examples/sample_ratings.json` y correr:
    ```bash
    python scripts/evaluate_kansei_matrix.py tests/results.json --plot radar.png
    ```
-   El radar con las dos versiones contra el perfil objetivo es el cierre visual del hilo.
+8. **Títulos del video según el resultado.** "sin skill = slop" sólo si la diferencia es evidente y la medición la confirma.
 
-## Prompt de prueba
+## Prompt de la prueba 02
 
-> PLACEHOLDER: definir el pedido concreto. Tiene que ser algo emocional y ambiguo, no técnico. Por ejemplo: "Diseñá la landing de una app de meditación para gente que trabaja de noche. Tiene que sentirse calma pero no adormecida, íntima, artesanal."
+> Diseñá un sintetizador web con secuenciador. Quiero que se sienta misterioso, preciso y vivo. Entregá el componente principal como un único archivo HTML.
 
-## Qué mirar en la comparación
+## Qué mirar
 
-- ¿La respuesta define un **perfil Kansei objetivo** antes de diseñar?
-- ¿Traduce las emociones a **decisiones concretas** (espacio/Ma, paleta, tipografía Mincho vs Gothic, ritmo)?
-- ¿Explica **por qué** cada decisión genera cada emoción?
-- ¿Propone una forma de **validarlo** (escalas SD)?
+- ¿Define el dominio y amplía las palabras Kansei más allá de las tres del pedido?
+- ¿Desglosa el concepto hasta propiedades concretas, con valores?
+- ¿Rotula la propuesta como hipótesis y **no inventa puntajes**?
+- ¿Evita caracteres y motivos japoneses?
+- ¿La pieza final está al menos tan bien terminada como la de la corrida sin skill?
+- ¿Entrega un protocolo de validación usable?

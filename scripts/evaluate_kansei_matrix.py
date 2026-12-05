@@ -1,40 +1,39 @@
 #!/usr/bin/env python3
 """
-evaluate_kansei_matrix.py — Kansei / Semantic Differential (SD) evaluator.
+evaluate_kansei_matrix.py - compare design variants against a target Kansei profile.
 
-Takes SD ratings of one or more design variants on bipolar adjective pairs
-(e.g. "frío - cálido") and compares each variant against a target Kansei
-profile.
+Input: Semantic Differential (SD) ratings given by REAL evaluators to one or
+more design variants on bipolar Kansei word pairs. Do not feed it scores
+invented or "simulated" by a language model and report them as measurements.
 
-Per variant it reports:
-  - mean and standard deviation per adjective pair (across evaluators)
-  - deviation from the target (mean - target)
-  - MAE per pair: mean |target - rating| across evaluators, classified with
-    the gap thresholds of references/kansei_mathematics.md:
-      MAE <= 10       optimal alignment
-      10 < MAE <= 20  moderate deviation (refine motion / type contrast)
-      MAE > 20        critical Kansei Gap (restructure Ma, Bézier, colour)
-    (thresholds are 10% and 20% of the scale range, so they also work on
-    scales other than 0-100)
-  - Euclidean distance to the target profile (lower = closer)
-  - Pearson correlation with the target profile (shape similarity)
-  - a text radar (always) and a PNG radar (optional, needs matplotlib)
+Per variant and Kansei word it reports:
+  - mean and standard deviation across evaluators
+  - deviation of the mean from the target (sign = towards which pole)
+  - MAE: mean |target - rating| across evaluators
+Per variant: overall MAE, Euclidean distance and Pearson r with the target.
+Variants are ranked by overall MAE (lower = closer to the target).
 
-Input JSON:
+There are no normative MAE thresholds in the Kansei Engineering literature,
+so nothing is labelled "optimal" or "critical" unless you pass your own
+bands with --thresholds LOW HIGH (in scale points). To decide whether two
+variants really differ, use ANOVA / Kruskal-Wallis (references/evaluation_math.md).
+
+Input JSON (see examples/sample_ratings.json):
 {
-  "scale": [0, 100],                     # min, max of the SD scale
-  "pairs": ["frío - cálido", ...],       # left = low, right = high
-  "target": [70, 20, ...],               # desired score per pair
+  "scale": [1, 7],                    # min, max of the SD scale (default 1-7)
+  "pairs": ["evidente - misterioso", ...],   # left pole = min, right pole = max
+  "target": [6, 7, ...],              # desired score per pair
   "variants": {
-    "A": [[60, 30, ...], [75, 25, ...]], # one list per evaluator
+    "A": [[5, 6, ...], [6, 7, ...]],  # one list per evaluator
     "B": [[...]]
   }
 }
 
 Usage:
   python evaluate_kansei_matrix.py ratings.json
-  python evaluate_kansei_matrix.py ratings.json --plot radar.png
-  python evaluate_kansei_matrix.py ratings.json --json        # machine-readable
+  python evaluate_kansei_matrix.py ratings.json --thresholds 1 2
+  python evaluate_kansei_matrix.py ratings.json --plot radar.png   # needs matplotlib
+  python evaluate_kansei_matrix.py ratings.json --json
 """
 import argparse
 import json
@@ -53,12 +52,16 @@ def pearson(x, y):
 def load(path):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
-    lo, hi = data.get("scale", [0, 100])
+    lo, hi = data.get("scale", [1, 7])
     pairs, target = data["pairs"], data["target"]
     n = len(pairs)
     if len(target) != n:
         sys.exit(f"target has {len(target)} values, expected {n}")
+    if any(not lo <= t <= hi for t in target):
+        sys.exit(f"target value outside scale {lo}-{hi}")
     for name, rows in data["variants"].items():
+        if not rows:
+            sys.exit(f"variant {name} has no evaluators")
         for i, row in enumerate(rows):
             if len(row) != n:
                 sys.exit(f"variant {name}, evaluator {i}: {len(row)} values, expected {n}")
@@ -73,20 +76,30 @@ def evaluate(data):
     for name, rows in data["variants"].items():
         cols = list(zip(*rows))
         means = [statistics.fmean(c) for c in cols]
-        sds = [statistics.stdev(c) if len(c) > 1 else 0.0 for c in cols]
         dev = [m - t for m, t in zip(means, target)]
         mae = [statistics.fmean(abs(t - v) for v in c) for c, t in zip(cols, target)]
         results[name] = {
+            "evaluators": len(rows),
             "means": means,
-            "sd": sds,
+            "sd": [statistics.stdev(c) if len(c) > 1 else 0.0 for c in cols],
             "deviation": dev,
             "mae": mae,
             "mae_overall": statistics.fmean(mae),
             "euclidean_distance": math.sqrt(sum(d * d for d in dev)),
             "pearson_r": pearson(means, target),
-            "evaluators": len(rows),
         }
     return results
+
+
+def band(value, thresholds):
+    if not thresholds:
+        return ""
+    low, high = thresholds
+    if value <= low:
+        return "within"
+    if value <= high:
+        return "refine"
+    return "rework"
 
 
 def bar(value, lo, hi, width=21):
@@ -94,29 +107,22 @@ def bar(value, lo, hi, width=21):
     return "".join("●" if i == pos else "─" for i in range(width))
 
 
-def classify(mae, lo, hi):
-    span = hi - lo
-    if mae <= 0.10 * span:
-        return "✓ optimal"
-    if mae <= 0.20 * span:
-        return "~ moderate"
-    return "⚠ KANSEI GAP"
-
-
-def print_report(data, results, lo, hi):
+def print_report(data, results, lo, hi, thresholds):
     pairs, target = data["pairs"], data["target"]
     w = max(len(p) for p in pairs)
     for name, r in sorted(results.items(), key=lambda kv: kv[1]["mae_overall"]):
         print(f"\n=== Variant {name}  (n={r['evaluators']}) ===")
-        print(f"{'pair':<{w}}  {'mean':>6} {'sd':>5} {'target':>6} {'dev':>6} {'MAE':>5}  {'profile':<21}  status")
+        print(f"{'pair':<{w}}  {'mean':>5} {'sd':>5} {'target':>6} {'dev':>6} {'MAE':>5}  profile")
         for p, m, s, t, d, e in zip(pairs, r["means"], r["sd"], target, r["deviation"], r["mae"]):
-            print(f"{p:<{w}}  {m:6.1f} {s:5.1f} {t:6.1f} {d:+6.1f} {e:5.1f}  {bar(m, lo, hi)}  {classify(e, lo, hi)}")
-        print(f"Overall MAE:                  {r['mae_overall']:.2f}  ({classify(r['mae_overall'], lo, hi)})")
-        print(f"Euclidean distance to target: {r['euclidean_distance']:.3f}")
-        print(f"Pearson r with target:        {r['pearson_r']:.3f}")
-    best = min(results, key=lambda k: results[k]["mae_overall"])
-    print(f"\nClosest to target Kansei profile (lowest MAE): {best}")
-    print("~ refine microinteractions / type contrast · ⚠ restructure Property Space (SKILL.md, Step 2)")
+            print(f"{p:<{w}}  {m:5.2f} {s:5.2f} {t:6.2f} {d:+6.2f} {e:5.2f}  {bar(m, lo, hi)}  {band(e, thresholds)}")
+        print(f"Overall MAE: {r['mae_overall']:.2f}  {band(r['mae_overall'], thresholds)}")
+        print(f"Euclidean distance to target: {r['euclidean_distance']:.2f}")
+        print(f"Pearson r with target: {r['pearson_r']:.3f}")
+    ranking = sorted(results, key=lambda k: results[k]["mae_overall"])
+    print("\nRanking by overall MAE (closest first): " + " > ".join(ranking))
+    if thresholds:
+        print(f"Bands (user-defined, not a Kansei norm): within <= {thresholds[0]:g} < refine <= {thresholds[1]:g} < rework")
+    print("To test whether variants differ significantly, use ANOVA or Kruskal-Wallis (references/evaluation_math.md).")
 
 
 def plot(data, results, lo, hi, out):
@@ -146,17 +152,21 @@ def plot(data, results, lo, hi, out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("ratings", help="JSON file with SD ratings")
+    ap.add_argument("ratings", help="JSON file with SD ratings from real evaluators")
+    ap.add_argument("--thresholds", nargs=2, type=float, metavar=("LOW", "HIGH"),
+                    help="your own MAE bands in scale points (no normative values exist)")
     ap.add_argument("--plot", metavar="PNG", help="save a radar chart (needs matplotlib)")
     ap.add_argument("--json", action="store_true", help="print results as JSON")
     args = ap.parse_args()
+    if args.thresholds and args.thresholds[0] > args.thresholds[1]:
+        sys.exit("--thresholds: LOW must be <= HIGH")
 
     data, lo, hi = load(args.ratings)
     results = evaluate(data)
     if args.json:
         print(json.dumps(results, indent=2, ensure_ascii=False))
     else:
-        print_report(data, results, lo, hi)
+        print_report(data, results, lo, hi, args.thresholds)
     if args.plot:
         plot(data, results, lo, hi, args.plot)
 

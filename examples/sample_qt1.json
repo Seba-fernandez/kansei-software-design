@@ -1,0 +1,257 @@
+{
+  "_note": "Datos FICTICIOS para demostrar el script: no son mediciones reales. Cada rating es la media de evaluadores de esa variante en escala 1-7.",
+  "scale": [
+    1,
+    7
+  ],
+  "kansei_words": [
+    "impreciso - preciso",
+    "evidente - misterioso",
+    "inerte - vivo"
+  ],
+  "items": {
+    "radio_borde": [
+      "0px",
+      "8px",
+      "20px"
+    ],
+    "acento": [
+      "sobrio",
+      "saturado"
+    ],
+    "movimiento": [
+      "rapido_lineal",
+      "lento_desacelerado"
+    ],
+    "fondo": [
+      "plano",
+      "capas_tonales"
+    ]
+  },
+  "samples": [
+    {
+      "id": "V01",
+      "design": {
+        "radio_borde": "0px",
+        "acento": "saturado",
+        "movimiento": "rapido_lineal",
+        "fondo": "capas_tonales"
+      },
+      "ratings": [
+        5.87,
+        3.41,
+        4.74
+      ]
+    },
+    {
+      "id": "V02",
+      "design": {
+        "radio_borde": "20px",
+        "acento": "sobrio",
+        "movimiento": "lento_desacelerado",
+        "fondo": "plano"
+      },
+      "ratings": [
+        3.46,
+        4.25,
+        4.57
+      ]
+    },
+    {
+      "id": "V03",
+      "design": {
+        "radio_borde": "20px",
+        "acento": "saturado",
+        "movimiento": "lento_desacelerado",
+        "fondo": "plano"
+      },
+      "ratings": [
+        3.25,
+        3.55,
+        5.84
+      ]
+    },
+    {
+      "id": "V04",
+      "design": {
+        "radio_borde": "8px",
+        "acento": "saturado",
+        "movimiento": "lento_desacelerado",
+        "fondo": "capas_tonales"
+      },
+      "ratings": [
+        4.35,
+        4.25,
+        5.43
+      ]
+    },
+    {
+      "id": "V05",
+      "design": {
+        "radio_borde": "0px",
+        "acento": "saturado",
+        "movimiento": "lento_desacelerado",
+        "fondo": "capas_tonales"
+      },
+      "ratings": [
+        4.52,
+        4.29,
+        5.41
+      ]
+    },
+    {
+      "id": "V06",
+      "design": {
+        "radio_borde": "8px",
+        "acento": "saturado",
+        "movimiento": "lento_desacelerado",
+        "fondo": "plano"
+      },
+      "ratings": [
+        4.26,
+        3.23,
+        5.38
+      ]
+    },
+    {
+      "id": "V07",
+      "design": {
+        "radio_borde": "20px",
+        "acento": "saturado",
+        "movimiento": "lento_desacelerado",
+        "fondo": "capas_tonales"
+      },
+      "ratings": [
+        3.24,
+        4.35,
+        5.73
+      ]
+    },
+    {
+      "id": "V08",
+      "design": {
+        "radio_borde": "20px",
+        "acento": "saturado",
+        "movimiento": "rapido_lineal",
+        "fondo": "capas_tonales"
+      },
+      "ratings": [
+        3.94,
+        3.36,
+        5.43
+      ]
+    },
+    {
+      "id": "V09",
+      "design": {
+        "radio_borde": "0px",
+        "acento": "saturado",
+        "movimiento": "lento_desacelerado",
+        "fondo": "plano"
+      },
+      "ratings": [
+        4.26,
+        3.2,
+        4.9
+      ]
+    },
+    {
+      "id": "V10",
+      "design": {
+        "radio_borde": "20px",
+        "acento": "sobrio",
+        "movimiento": "lento_desacelerado",
+        "fondo": "capas_tonales"
+      },
+      "ratings": [
+        3.72,
+        5.75,
+        5.11
+      ]
+    },
+    {
+      "id": "V11",
+      "design": {
+        "radio_borde": "8px",
+        "acento": "saturado",
+        "movimiento": "rapido_lineal",
+        "fondo": "capas_tonales"
+      },
+      "ratings": [
+        5.15,
+        3.68,
+        4.92
+      ]
+    },
+    {
+      "id": "V12",
+      "design": {
+        "radio_borde": "20px",
+        "acento": "sobrio",
+        "movimiento": "rapido_lineal",
+        "fondo": "plano"
+      },
+      "ratings": [
+        4.31,
+        3.14,
+        4.29
+      ]
+    },
+    {
+      "id": "V13",
+      "design": {
+        "radio_borde": "8px",
+        "acento": "sobrio",
+        "movimiento": "rapido_lineal",
+        "fondo": "plano"
+      },
+      "ratings": [
+        5.41,
+        3.41,
+        3.89
+      ]
+    },
+    {
+      "id": "V14",
+      "design": {
+        "radio_borde": "0px",
+        "acento": "sobrio",
+        "movimiento": "rapido_lineal",
+        "fondo": "plano"
+      },
+      "ratings": [
+        5.96,
+        3.39,
+        3.41
+      ]
+    },
+    {
+      "id": "V15",
+      "design": {
+        "radio_borde": "8px",
+        "acento": "sobrio",
+        "movimiento": "rapido_lineal",
+        "fondo": "capas_tonales"
+      },
+      "ratings": [
+        5.38,
+        4.58,
+        3.67
+      ]
+    },
+    {
+      "id": "V16",
+      "design": {
+        "radio_borde": "8px",
+        "acento": "sobrio",
+        "movimiento": "lento_desacelerado",
+        "fondo": "capas_tonales"
+      },
+      "ratings": [
+        4.37,
+        5.58,
+        4.23
+      ]
+    }
+  ]
+}
