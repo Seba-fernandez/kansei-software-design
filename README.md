@@ -49,7 +49,7 @@ npx skills add seba-fernandez/kansei-software-design
 git clone https://github.com/seba-fernandez/kansei-software-design ~/.claude/skills/kansei-software-design
 ```
 
-**Claude.ai**: zip the folder and upload it under Settings → Capabilities → Skills.
+**Claude.ai**: download [`dist/kansei-software-design.zip`](dist/kansei-software-design.zip) (just the skill, no demos) and upload it in Settings, in the Skills section. Code execution must be enabled.
 
 ## Scripts
 
