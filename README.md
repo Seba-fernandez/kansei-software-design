@@ -1,29 +1,40 @@
 # Kansei Software Design — a Claude Skill
 
-A skill that teaches Claude to design software, interfaces and brands through **Kansei Engineering**: the Japanese method that turns emotions and impressions into measurable design parameters.
+A skill that teaches Claude to turn human emotions, impressions and sensations into concrete, measurable design decisions for interfaces, digital products and brands, following **Kansei Engineering** (Nagamachi; Schütte).
 
-Instead of "make it look modern", the skill makes Claude:
+Ask for an interface that should *feel* calm, trustworthy, precise or alive, and instead of guessing a "vibe", Claude:
 
-1. Define a target **Kansei profile** (the emotions the product should produce) on Semantic Differential (SD) scales.
-2. Translate every emotion into concrete code parameters (padding, type family, motion timing, saturation), drawing on Japanese aesthetics: **Ma** (active negative space), **Shibui** (quiet restraint), **Yūgen** (progressive disclosure), **Mincho vs Gothic** typography.
-3. Make the design measurable: score variants on 0–100 SD scales and measure the gap with MAE: ≤ 10 optimal, 10–20 refine, > 20 restructure.
+1. **Defines the domain** and the users.
+2. **Spans the semantic space**: expands your adjectives into 4–8 Kansei words, written as bipolar pairs on a 7-point Semantic Differential scale with a target value, and tags each one as *sensory* (more reliable) or *symbolic* (culture-dependent).
+3. **Breaks the concept down** (Kansei Engineering Type I, category classification): a level-zero concept → sub-concepts → concrete design properties.
+4. **Synthesises a design hypothesis**: every Kansei word maps to exact values (spacing, type, colour, shape, depth, motion, density, copy), each with its reason and confidence.
+5. **Builds the design** to a professional standard: the method decides, it does not replace craft.
+6. **Hands you a validation protocol** to test the design with real people, plus scripts to analyse the answers.
 
-It also bans AI slop: no default purple gradients, no Inter/Roboto by default, no "smooth animation" without a number.
+## What it refuses to do
+
+- **Invent measurements.** Without real evaluators, the design is delivered as a hypothesis. Research shows an AI reproduces a group's average reasonably well but not individual variability, and is least accurate on symbolic words (Åkerskog et al., 2026).
+- **Decorate with culture.** Kansei Engineering comes from Japan; the output does not have to look Japanese. No kanji, Japanese words or motifs unless you ask for them.
+- **Fall back on AI defaults.** No purple gradients, Inter or Roboto by default.
+
+Every rule in the skill is tagged with its origin: **[Fuente]** (published methodology), **[Heurística]** (adjustable design practice) or **[Regla de la skill]**.
 
 ## Structure
 
 ```
 kansei-software-design/
-├── SKILL.md                          ← main instructions
+├── SKILL.md                          ← main instructions (Spanish)
 ├── references/
-│   ├── kansei_mathematics.md         ← SD matrix, MAE and gap thresholds
-│   └── japanese_aesthetic_matrix.md  ← typography, kinsoku shori, Sumi palette, Ma/Shibui/Yūgen
+│   ├── kansei_methodology.md         ← Nagamachi and Schütte phases, KE types, scales, KansAI study, bibliography
+│   ├── emotion_to_property.md        ← starting tables emotion → design property (heuristics)
+│   ├── evaluation_math.md            ← SD matrix, MAE, QT1, ANOVA / Kruskal-Wallis
+│   └── japanese_typography.md        ← only for interfaces with Japanese text
 ├── scripts/
-│   └── evaluate_kansei_matrix.py     ← SD profiles, deviations, correlation, radar
-├── examples/
-│   └── sample_ratings.json
-└── tests/
-    └── comparison_protocol.md        ← with-skill vs without-skill test
+│   ├── evaluate_kansei_matrix.py     ← compare variants against the target profile
+│   └── qt1_synthesis.py              ← Quantification Theory Type I (which property drives which emotion)
+├── examples/                         ← fictitious sample data for both scripts
+├── tests/comparison_protocol.md      ← with-skill vs without-skill test
+└── demo/                             ← test runs and their verdicts
 ```
 
 ## Install
@@ -40,21 +51,27 @@ git clone https://github.com/seba-fernandez/kansei-software-design ~/.claude/ski
 
 **Claude.ai**: zip the folder and upload it under Settings → Capabilities → Skills.
 
-## Evaluator script
+## Scripts
 
-Python 3.8+, standard library only. `matplotlib` is only needed for the PNG radar.
+Python 3.8+, standard library only (`matplotlib` only for the optional radar PNG). Feed them ratings from real people.
 
 ```bash
+# How close is each variant to the target Kansei profile?
 python scripts/evaluate_kansei_matrix.py examples/sample_ratings.json
-python scripts/evaluate_kansei_matrix.py examples/sample_ratings.json --plot radar.png
-python scripts/evaluate_kansei_matrix.py examples/sample_ratings.json --json
+
+# Which design property drives each Kansei word? (Hayashi's QT1)
+python scripts/qt1_synthesis.py examples/sample_qt1.json
 ```
 
-Per variant it reports, for each Kansei word, the mean, SD, deviation and MAE against the target with its gap status, plus the overall MAE, Euclidean distance and Pearson correlation.
+## Main sources
 
-## Origin
+- Nagamachi, M. (1995). Kansei Engineering: A new ergonomic consumer-oriented technology for product development. *International Journal of Industrial Ergonomics*, 15(1), 3–11.
+- Nagamachi, M. & Lokman, A. M. (2010). *Innovations of Kansei Engineering.* CRC Press.
+- Schütte, S., Eklund, J., Axelsson, J. & Nagamachi, M. (2004). Concepts, methods and tools in Kansei engineering. *Theoretical Issues in Ergonomics Science*, 5(3), 214–231.
+- Schütte, S. (2005). *Engineering Emotional Values in Product Design.* PhD thesis, Linköping University.
+- Åkerskog, S., Frostell, L., Valverde, N., Schütte, S. & Marco-Almagro, L. (2026). Simulating perception: Exploring an AI-assisted approach to Kansei engineering in emotional product design. KEER 2026.
 
-Built from a curated research corpus on Kansei Engineering, Japanese aesthetics and skill design, distilled with NotebookLM.
+Full bibliography in `references/kansei_methodology.md`. The research corpus was assembled and distilled with NotebookLM.
 
 ## License
 

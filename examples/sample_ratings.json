@@ -1,75 +1,96 @@
 {
+  "_note": "Datos FICTICIOS para demostrar el script: no son mediciones reales.",
   "scale": [
-    0,
-    100
+    1,
+    7
   ],
   "pairs": [
-    "rígido - fluido",
-    "ruidoso - sereno (Ma)",
-    "ornamentado - sobrio (Shibui)",
-    "explícito - implícito (Yūgen)",
-    "genérico - preciso",
-    "frío - cálido"
+    "evidente - misterioso",
+    "impreciso - preciso",
+    "inerte - vivo",
+    "saturado - despejado",
+    "frío - cercano"
   ],
   "target": [
-    75,
-    85,
-    80,
-    70,
-    85,
-    55
+    6,
+    7,
+    6,
+    5,
+    4
   ],
   "variants": {
-    "sin_skill": [
+    "propuesta": [
       [
-        50,
-        40,
-        35,
-        30,
-        45,
-        60
+        6,
+        7,
+        5,
+        5,
+        4
       ],
       [
-        55,
-        35,
-        30,
-        25,
-        50,
-        65
+        5,
+        6,
+        6,
+        5,
+        3
       ],
       [
-        45,
-        45,
-        40,
-        35,
-        40,
-        55
+        6,
+        7,
+        6,
+        4,
+        4
+      ],
+      [
+        6,
+        6,
+        5,
+        5,
+        5
+      ],
+      [
+        5,
+        7,
+        6,
+        6,
+        4
       ]
     ],
-    "con_skill": [
+    "sin_panel_progresivo": [
       [
-        70,
-        85,
-        80,
-        50,
-        80,
-        45
+        4,
+        7,
+        5,
+        5,
+        4
       ],
       [
-        80,
-        80,
-        85,
-        55,
-        90,
-        50
+        3,
+        6,
+        5,
+        4,
+        4
       ],
       [
-        75,
-        90,
-        75,
-        65,
-        85,
-        60
+        4,
+        6,
+        6,
+        5,
+        3
+      ],
+      [
+        3,
+        7,
+        5,
+        5,
+        4
+      ],
+      [
+        4,
+        6,
+        5,
+        4,
+        5
       ]
     ]
   }
